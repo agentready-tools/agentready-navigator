@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentready-tools-client"
+version = "0.1.0a5"
+description = "Early Python client for the AgentReady Tools catalog"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.27,<1"]
+
+[project.urls]
+Homepage = "https://agentready-tools.com"
+Repository = "https://github.com/agentready-tools/agentready-navigator"
+Documentation = "https://agentready-tools.com/docs/mcp"
+
+[project.optional-dependencies]
+langchain = ["langchain-core>=1,<2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
