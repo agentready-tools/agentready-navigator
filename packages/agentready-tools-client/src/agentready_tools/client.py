@@ -6,11 +6,14 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone, date
 from email.utils import parsedate_to_datetime
 import json
+import math
 import re
 from typing import TYPE_CHECKING, Literal
 from urllib.parse import urlsplit
 
 import httpx
+
+from ._version import USER_AGENT
 
 if TYPE_CHECKING:
     from langchain_core.tools import BaseTool
@@ -164,7 +167,7 @@ class AgentReady:
             transport=transport,
             follow_redirects=False,
             trust_env=False,
-            headers={"Accept": "application/json, application/ld+json", "User-Agent": "AgentReadyPython/0.1"},
+            headers={"Accept": "application/json, application/ld+json", "User-Agent": USER_AGENT},
         )
 
     @staticmethod
@@ -273,22 +276,44 @@ class AgentReady:
         return result
 
     async def find_candidates(self, query: str, *, no_api_key: bool = True,
-                              limit: int = 3) -> CandidateReport:
+                              limit: int = 3, timeout: float = 20.0) -> CandidateReport:
+        """Search and inspect evidence under one overall time budget.
+
+        If the initial search does not finish there is no result to return.
+        If the budget runs out during evidence checks, unverified leads are
+        returned as unknown with the reason `deadline_exceeded`.
+        """
         if type(no_api_key) is not bool:
             raise ValueError("no_api_key must be a boolean")
-        hits = await self.search(query, limit=limit)
+        if type(timeout) not in (int, float) or not 0 < timeout <= 60 or not math.isfinite(timeout):
+            raise ValueError("timeout must be finite, positive, and at most 60 seconds")
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + timeout
+        try:
+            hits = await asyncio.wait_for(self.search(query, limit=limit), timeout=timeout)
+        except asyncio.TimeoutError:
+            raise AgentReadyError("AgentReady candidate search exceeded its time limit") from None
         checked: list[Candidate] = []
         rate_limited = False
+        expired = False
         for hit in hits:
             access = None
-            reason = "rate_limited" if rate_limited else "no_valid_access_evidence"
-            if not rate_limited:
+            remaining = deadline - loop.time()
+            expired = expired or remaining <= 0
+            reason = ("rate_limited" if rate_limited else
+                      "deadline_exceeded" if expired else "no_valid_access_evidence")
+            if not rate_limited and not expired:
                 try:
-                    detail = await self._get(f"/tools/{hit.slug}.json")
+                    detail = await asyncio.wait_for(
+                        self._get(f"/tools/{hit.slug}.json"), timeout=remaining,
+                    )
                     if isinstance(detail, dict) and detail.get("slug") == hit.slug:
                         access = _parse_access(detail.get("verified_access"))
                     else:
                         reason = "invalid_detail_record"
+                except asyncio.TimeoutError:
+                    expired = True
+                    reason = "deadline_exceeded"
                 except AgentReadyError as exc:
                     rate_limited = exc.status_code == 429
                     reason = "rate_limited" if rate_limited else "detail_unavailable"

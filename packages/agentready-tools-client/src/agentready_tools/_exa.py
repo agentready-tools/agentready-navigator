@@ -10,6 +10,8 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from ._version import USER_AGENT
+
 _SEARCH_URL = "https://api.exa.ai/search"
 _MAX_BODY = 128 * 1024
 _MAX_QUERY = 512
@@ -81,7 +83,7 @@ class ExaSearch:
             follow_redirects=False, trust_env=False,
             cookies=CookieJar(policy=_NoCookies()),
             headers={"Accept": "application/json", "Accept-Encoding": "identity",
-                     "User-Agent": "AgentReadyPython/0.1"},
+                     "User-Agent": USER_AGENT},
         )
 
     async def __aenter__(self) -> ExaSearch:

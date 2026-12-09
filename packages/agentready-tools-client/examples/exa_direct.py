@@ -1,4 +1,4 @@
-"""Search Exa through AgentReady; offline by default and no vendor SDK."""
+"""Search Exa directly with your own key; offline by default and no vendor SDK."""
 
 import argparse
 import asyncio

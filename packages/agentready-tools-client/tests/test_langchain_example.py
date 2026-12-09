@@ -7,6 +7,7 @@ from unittest.mock import patch
 import httpx
 
 from agentready_tools import AgentReady
+from agentready_tools._langchain import _public_endpoint
 
 class LangChainOptionalTests(unittest.IsolatedAsyncioTestCase):
     async def test_missing_extra_provides_install_hint(self):
@@ -20,7 +21,7 @@ class LangChainOptionalTests(unittest.IsolatedAsyncioTestCase):
                 LangChainExampleTests.unexpected
             )) as client:
                 with self.assertRaisesRegex(ModuleNotFoundError,
-                                            r"agentready-tools-client\[langchain\]"):
+                                            r"pip install 'agentready-tools-client\[langchain\]'"):
                     client.as_langchain_tool()
 
 
@@ -75,8 +76,8 @@ class LangChainExampleTests(unittest.IsolatedAsyncioTestCase):
                     "verified_access": {
                         "access": "keyless",
                         "verified_at": "2026-12-09",
-                        "source_url": official,
-                        "example_request": "https://weather.example/forecast?city=example",
+                        "source_url": official + "?session=demo-source#private",
+                        "example_request": 'POST https://weather.example/forecast?key=demo-query#private {"secret":"demo-body"}',
                         "evidence": {"status": 200, "observed": ["forecast.temperature"]},
                     },
                 })
@@ -93,6 +94,26 @@ class LangChainExampleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([row["slug"] for row in result["keyless_for_tested_request"]], ["demo-weather"])
         self.assertEqual(result["keyless_for_tested_request"][0]["evidence"], {
             "checked_on": "2026-12-09", "evidence_source": official,
+            "scope": "recorded_example_request",
+            "tested_endpoint": "https://weather.example/forecast",
         })
         self.assertEqual([row["slug"] for row in result["access_unknown"]], ["demo-forecast"])
         self.assertEqual(result["requires_key"], [])
+        self.assertEqual(result["keyless_for_tested_request"][0]["access_reason"], "recorded_example_request")
+        self.assertEqual(result["access_unknown"][0]["access_reason"], "no_valid_access_evidence")
+        for value in ("demo-source", "demo-query", "demo-body", "#private"):
+            self.assertNotIn(value, repr(result))
+
+    def test_projection_omits_disallowed_endpoint_shapes(self):
+        for value in (
+            "https://user:password@weather.example/forecast",
+            "https://weather.example/auth/api-key/example",
+            "https://weather.example/%74oken/example",
+            "https://weather.example/" + "a" * 36,
+            "https://weather.example/abcX8defY7ghiJ6kl",
+            "https://weather.example/../forecast",
+            "http://weather.example/forecast",
+            "POST opaque-payload",
+        ):
+            with self.subTest(value=value):
+                self.assertIsNone(_public_endpoint(value, request=True))

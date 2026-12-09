@@ -1,112 +1,156 @@
-# AgentReady Tools for Python (alpha)
+# AgentReady Tools for Python
 
-Use the AgentReady catalog from code without asking a model to choose whether
-to search. Your agent still decides which service to use. The client does not
-call any listed vendor or change any records.
+Search the AgentReady catalog from Python and get source-linked candidates for
+APIs and MCP servers. Your application decides when to search, and your agent
+decides which tool to use. This optional package does not replace the Navigator
+skill, its CLI, or the AgentReady MCP server.
+
+## Install
+
+The distribution name is `agentready-tools-client`; the Python import is
+`agentready_tools`. It requires Python 3.10 or later.
+
+After the alpha is published to PyPI, install it with:
+
+```sh
+python -m pip install --pre agentready-tools-client
+```
+
+For a TestPyPI release, use the exact version from the release announcement
+with `--index-url https://test.pypi.org/simple/ --no-deps` in an environment
+that already has the dependencies installed from official PyPI. If no package
+has been published, use the source checkout instructions below.
+
+## Search the catalog
+
+```python
+import asyncio
+
+from agentready_tools import AgentReady
+
+
+async def main():
+    async with AgentReady() as client:
+        matches = await client.search("weather forecast API", limit=3)
+        for match in matches:
+            print(match.slug, match.listing_url)
+
+        report = await client.find_candidates(
+            "weather forecast API", no_api_key=True, limit=3,
+        )
+        print("Verified examples:", [candidate.slug for candidate in report.verified])
+        print("Unknown access:", [candidate.slug for candidate in report.unknown])
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+No key is required for the public catalog. Pass an AgentReady account key
+from your secret manager as `AgentReady(token=...)` for authenticated search.
+Do not put keys in queries, prompts, URLs, or source control.
+
+`find_candidates()` checks access evidence for a bounded set of results. A
+free plan does not mean keyless access. Verified keyless evidence applies to
+the recorded example request, not every endpoint or the user's task. Missing
+evidence stays unknown. Neither catalog method calls a listed vendor.
+
+## Add catalog search to LangChain
+
+Once the alpha is on PyPI, install the optional extra with
+`python -m pip install --pre 'agentready-tools-client[langchain]'`. LangChain is
+not required for the base client.
+
+```python
+import asyncio
+
+from agentready_tools import AgentReady
+
+
+async def main():
+    async with AgentReady() as client:
+        tool = client.as_langchain_tool()
+        result = await tool.ainvoke({"query": "weather forecast API"})
+        print(result)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+The tool accepts a public search query. It cannot issue keys or call vendors.
+If you register it with an agent, keep the client open while the tool is in use.
+No model key is needed to run this example.
+
+## Issue an account key from a trusted application
+
+If your application already has a fresh Clerk session from the signed-in
+account owner, it can call `AgentReady.issue_account_token()` after the owner
+explicitly requests a key:
 
 ```python
 from agentready_tools import AgentReady
 
-async with AgentReady() as client:
-    matches = await client.search("weather forecast API", limit=3)
-    report = await client.find_candidates(
-        "weather forecast API", no_api_key=True, limit=3,
+
+async def issue_key(owner_session, save_secret):
+    key = await AgentReady.issue_account_token(
+        name="Research agent", clerk_session=owner_session,
     )
+    await save_secret(key.secret)
 ```
 
-The second method checks a bounded list of candidates against catalog access
-evidence. A free plan, an HTTP 200, or a public documentation link does not
-prove that an API is callable without a key. Confirmed keyless, unknown,
-and excluded candidates remain separate. This is a catalog lookup, not a
-live verification against the vendors, and not an exhaustive search.
+This is a function for an existing authenticated application:
+`owner_session` comes from its sign-in flow, and `save_secret` is its
+async secret-store callback. The client does not sign users in, read browser
+cookies, handle passwords, or retry issuance automatically. If the response
+is ambiguous, check the account before trying again. Standalone users can
+create a key in [their AgentReady account](https://agentready-tools.com/account).
 
-This draft is **not on PyPI**. Install it from this source directory
-(`python -m pip install .`) or from the supplied alpha wheel. The client
-uses the public catalog by default. For authenticated use, pass a token
-from a secret manager as `AgentReady(token=...)`; never put keys in
-search queries, prompts, URLs, or source control.
+## Search Exa directly with your own key
 
-Application code uses the same public import to expose lookup as a LangChain
-tool. Install the optional `langchain` extra only where you use that adapter;
-the base client does not import or require LangChain.
+This optional operation sends the search query and Exa key directly to
+[Exa's Search API](https://exa.ai/docs/reference/search), not AgentReady.
+It can incur charges on your Exa account. The client does not follow result
+links or retry potentially billable requests, and this operation is not
+exposed by the LangChain catalog tool.
 
 ```python
+import asyncio
+import os
+
 from agentready_tools import AgentReady
 
-async with AgentReady() as client:
-    tool = client.as_langchain_tool()
-    result = await tool.ainvoke({"query": "weather forecast API"})
+
+async def main():
+    async with AgentReady.exa(api_key=os.environ["EXA_API_KEY"]) as exa:
+        results = await exa.search("public Python packaging docs", limit=3)
+        for result in results:
+            print(result.title, result.url)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
 ```
 
-Register that tool with your existing agent if needed. It exposes only the
-public search query, not token issuance or credentials. Keep the client open
-while the tool is in use.
-These examples do not require MCP or an OpenAI key. If your agent is already connected
-to the AgentReady MCP server, it does not need this package.
+Supply `EXA_API_KEY` from your local secret manager. Use only non-sensitive
+queries and never paste a key into a query.
 
-Run offline checks from this directory:
-```sh
-PYTHONPATH=src python -m unittest discover -s tests -v
-```
+## Source checkout: build and test offline
 
-## Run the demos
+These commands use files from the
+[package source directory](https://github.com/agentready-tools/agentready-navigator/tree/main/packages/agentready-tools-client),
+not files installed by the wheel. Run them from that directory:
 
 ```sh
-python examples/direct.py
 python -m pip install '.[langchain]'
+python -m unittest discover -s tests -v
+python examples/direct.py
 python examples/langchain_tool.py
+python examples/exa_direct.py
 ```
 
-Both demos default to a local synthetic fixture; the LangChain example invokes
-the tool directly without a model. To query the public catalog intentionally,
-pass `--live --anon` with generic, non-sensitive search terms. For a private
-account token, set `AGENTREADY_TOKEN` and pass `--live --account`. A dated
-keyless example is evidence for that request, not all of the vendor's API.
+The examples use synthetic offline fixtures by default. Do not pass
+`--live` when checking the package offline.
 
-## Issue an account key from a trusted Python application
+Candidate lookup defaults to a 20-second total budget. If access checks time out, unchecked results stay unknown. The caller can set `timeout=` up to 60 seconds.
 
-A trusted application that already has a fresh, authenticated **owner's Clerk
-session** can issue an AgentReady account key without reimplementing the account
-API. Call this only after the owner explicitly requests issuance:
-
-```python
-from agentready_tools import AgentReady
-
-# supplied by the application's existing trusted sign-in, not a prompt or CLI arg
-key = await AgentReady.issue_account_token(name="Research agent", clerk_session=owner_session)
-# Save key.secret to your secret manager; do not print it.
-async with AgentReady(token=key.secret) as client:
-    results = await client.search("weather forecast API")
-```
-
-The server verifies the session, selects the account, and creates the key.
-The client does not read browser cookies, handle Google credentials, issue
-keys for anonymous users, or retry issuance after a failed or ambiguous request.
-If the request may have succeeded, check the account page before trying again.
-This method is for applications that **already have** a valid owner session.
-A standalone browser approval flow for an unconnected CLI is not included.
-For now, a standalone user can create a key in
-[their AgentReady account](https://agentready-tools.com/account).
-
-## Bring your own provider key: Exa search
-
-Use the same AgentReady import to perform an explicitly chosen vendor search.
-Here `exa_key` comes from your local secret manager, not the model or a prompt.
-
-```python
-from agentready_tools import AgentReady
-
-async with AgentReady.exa(api_key=exa_key) as exa:
-    results = await exa.search("public Python packaging docs", limit=3)
-```
-
-This operation sends your query and Exa credential directly to Exa's fixed
-[Search API](https://exa.ai/docs/reference/search), not to AgentReady. It does
-not use the catalog token, select or invoke vendors from search results, follow
-redirects, or retry a potentially billable request. Exa provides the results
-and may charge your Exa account. Use non-sensitive queries and never paste your
-key into a query. The adapter returns links and titles, not full pages. The
-read-only LangChain catalog tool does not expose this provider operation.
-
-Run `python examples/exa_direct.py` for a synthetic, offline demonstration.
-Only `--live` reads `EXA_API_KEY` and makes a potentially billable call.

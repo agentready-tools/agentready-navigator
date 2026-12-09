@@ -8,6 +8,8 @@ import re
 
 import httpx
 
+from ._version import USER_AGENT
+
 _ISSUE_URL = "https://agentready-tools.com/api/waitlist"
 _SESSION_FORMAT = re.compile(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+", re.ASCII)
 _ACCOUNT_SECRET = re.compile(r"ar_[A-Za-z0-9_-]{32}", re.ASCII)
@@ -111,7 +113,7 @@ async def issue_account_token(
         trust_env=False,
         timeout=httpx.Timeout(5),
         transport=transport,
-        headers={"User-Agent": "AgentReadyPython/0.1"},
+        headers={"User-Agent": USER_AGENT},
     ) as client:
         try:
             return await asyncio.wait_for(_issue(client, name=name, clerk_session=clerk_session), timeout=8)
