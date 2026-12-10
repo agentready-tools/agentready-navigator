@@ -21,6 +21,12 @@ with `--index-url https://test.pypi.org/simple/ --no-deps` in an environment
 that already has the dependencies installed from official PyPI. If no package
 has been published, use the source checkout instructions below.
 
+## From the terminal
+
+The same distribution also installs the `agentready` command, with
+`python -m agentready_tools` as a fallback. See the [CLI quickstart for
+Windows PowerShell and Linux Bash](CLI.md) before installing the CLI alpha.
+
 ## Search the catalog
 
 ```python
