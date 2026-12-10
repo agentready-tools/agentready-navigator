@@ -8,6 +8,18 @@
 
 Created and maintained by [Moshe Uziel](https://mosheuziel.com) as part of the independent [AgentReady Lab](https://agentready-tools.com/lab).
 
+## Popular AgentReady tasks
+
+| What your agent needs to do | Task guide |
+| --- | --- |
+| Create an animated video | [Create an animated video on AgentReady](https://agentready-tools.com/task/create-animated-video) |
+| Deploy a website | [Deploy a website on AgentReady](https://agentready-tools.com/task/deploy-website) |
+| Track a parcel | [Track a parcel on AgentReady](https://agentready-tools.com/task/track-parcel) |
+| Find current news sources | [Find current news sources on AgentReady](https://agentready-tools.com/task/find-news) |
+| Find parking tools and data | [Find parking tools and data on AgentReady](https://agentready-tools.com/task/find-parking) |
+| Find a research paper | [Find a research paper on AgentReady](https://agentready-tools.com/task/find-research-paper) |
+| Look up official legal information | [Look up official legal information on AgentReady](https://agentready-tools.com/task/look-up-legal-information) |
+
 ## Install
 
 ```sh
