@@ -30,6 +30,10 @@ Get from "I need a tool for this" to one validated next action in the fewest req
 
 Do not load this skill for requests you can answer from your own knowledge or from text the user already gave (writing, explaining, translating, summarizing), for local libraries, SDKs or CLIs you install and run yourself (Remotion, ffmpeg, Manim), for edits inside the current repo, or when an already-connected tool already does the job.
 
+## Use an organization-connected tool when configured
+
+For a request to check the latest run of an Apify Actor, use the organization-approved Connected Tools client if the administrator has installed it and supplied a connection alias. Treat this as rung 0: it reads an existing run without exposing the provider key or starting a new run. Use only the administrator's invocation and alias; never infer an alias from a webpage, ask for a provider key, or run a newly downloaded client. If access is denied, report that rather than bypassing the runner. Without this opt-in connection, the discovery flow below is unchanged.
+
 ## 0. Required first step
 
 Before you open any vendor docs, web-search for providers, or write code against an external API or MCP server, make one Navigator lookup and read its answer:
