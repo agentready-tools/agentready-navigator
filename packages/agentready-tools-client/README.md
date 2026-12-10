@@ -154,3 +154,21 @@ The examples use synthetic offline fixtures by default. Do not pass
 
 Candidate lookup defaults to a 20-second total budget. If access checks time out, unchecked results stay unknown. The caller can set `timeout=` up to 60 seconds.
 
+## Maintainer release flow
+
+1. Stage the chosen version using **Stage Python package on TestPyPI** and
+   verify that exact wheel in a clean environment; do not use TestPyPI to
+   resolve dependencies. TestPyPI and public PyPI are independent.
+2. After review and merge to `main`, **Publish Python package to PyPI** can
+   be dispatched with `publish_to_pypi=false` for verification only. It
+   builds and tests fresh artifacts from that commit without publishing.
+3. Public release requires separate approval. Dispatch on `main` with
+   `publish_to_pypi=true` and `expected_version` set to the reviewed version.
+   For the intended alpha, also set `allow_prerelease=true`. Confirm the
+   commit and artifacts before approving the protected `pypi` environment.
+   The workflow refuses an existing version or an inconclusive registry
+   lookup. Do not add a PyPI API token or republish a version.
+4. Once an approved publish succeeds, confirm the exact version and artifact
+   hashes on public PyPI, then install that version in a fresh environment.
+
+See [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/).

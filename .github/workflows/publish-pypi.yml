@@ -1,0 +1,156 @@
+name: Publish Python package to PyPI
+on:
+  workflow_dispatch:
+    inputs:
+      publish_to_pypi:
+        description: Publish the verified artifacts to public PyPI; requires separate approval
+        type: boolean
+        default: false
+      expected_version:
+        description: Exact version to publish (required to publish; optional for verification)
+        type: string
+        default: ''
+      allow_prerelease:
+        description: Explicitly approve an alpha, beta, RC or development release
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: agentready-pypi
+  cancel-in-progress: false
+jobs:
+  verify:
+    defaults:
+      run:
+        working-directory: packages/agentready-tools-client
+    if: github.ref == 'refs/heads/main' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Build and validate distribution
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Test the built wheel and examples
+        env:
+          AGENTREADY_REQUIRE_LANGCHAIN: '1'
+          LANGSMITH_TRACING: 'false'
+          LANGCHAIN_TRACING_V2: 'false'
+        run: |
+          python -m pip install "$(find dist -name '*.whl' -print -quit)" 'langchain-core>=1,<2'
+          python -m unittest discover -s tests -v
+          python examples/direct.py
+          python examples/langchain_tool.py
+          python examples/exa_direct.py
+      - name: Verify intended release and distribution metadata
+        id: release
+        env:
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+          PUBLISH_REQUESTED: ${{ inputs.publish_to_pypi }}
+          ALLOW_PRERELEASE: ${{ inputs.allow_prerelease }}
+        run: |
+          python - <<'PY'
+          import os
+          import tarfile
+          import tomllib
+          import zipfile
+          from email.parser import BytesParser
+          from pathlib import Path
+
+          from packaging.utils import canonicalize_name
+          from packaging.version import Version
+
+          name = "agentready-tools-client"
+          project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+          version = Version(project["version"])
+          if canonicalize_name(project["name"]) != name or version.local is not None:
+              raise SystemExit("Unexpected project name or a local-only version.")
+          expected = os.environ["EXPECTED_VERSION"].strip()
+          publish = os.environ["PUBLISH_REQUESTED"] == "true"
+          if (publish or expected) and expected != str(version):
+              raise SystemExit(f"Explicit expected_version must match the built version {version}.")
+          if publish and (version.is_prerelease or version.is_devrelease) and os.environ["ALLOW_PRERELEASE"] != "true":
+              raise SystemExit("Prerelease publication requires allow_prerelease=true.")
+
+          dist = sorted(Path("dist").iterdir())
+          wheels = [path for path in dist if path.name.endswith(".whl")]
+          sources = [path for path in dist if path.name.endswith(".tar.gz")]
+          if len(dist) != 2 or len(wheels) != 1 or len(sources) != 1:
+              raise SystemExit("Expected exactly one wheel and one source distribution.")
+          with zipfile.ZipFile(wheels[0]) as wheel:
+              entries = [entry for entry in wheel.namelist() if entry.endswith(".dist-info/METADATA")]
+              if len(entries) != 1:
+                  raise SystemExit("Wheel must contain exactly one distribution metadata file.")
+              wheel_metadata = wheel.read(entries[0])
+          with tarfile.open(sources[0], mode="r:gz") as source:
+              entries = [row for row in source.getmembers() if row.isfile() and row.name.count("/") == 1 and row.name.endswith("/PKG-INFO")]
+              if len(entries) != 1:
+                  raise SystemExit("Source distribution must contain exactly one top-level PKG-INFO.")
+              with source.extractfile(entries[0]) as stream:
+                  source_metadata = stream.read()
+          for metadata in (wheel_metadata, source_metadata):
+              msg = BytesParser().parsebytes(metadata)
+              if canonicalize_name(msg["Name"] or "") != name or Version(msg["Version"] or "") != version:
+                  raise SystemExit("Artifact metadata does not match the expected project and version.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"version={version}", file=output)
+          print(f"Verified release metadata: {name} {version}")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pypi-dist
+          path: packages/agentready-tools-client/dist/*
+          if-no-files-found: error
+  publish:
+    if: inputs.publish_to_pypi && github.ref == 'refs/heads/main' && github.ref_name == github.event.repository.default_branch
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/agentready-tools-client/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: pypi-dist
+          path: dist/
+      - name: Refuse an existing or unverifiable PyPI version
+        env:
+          RELEASE_VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import quote
+          from urllib.request import HTTPRedirectHandler, build_opener
+
+          class RefuseRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          version = os.environ["RELEASE_VERSION"]
+          if not version:
+              raise SystemExit("No verified release version was passed to publish.")
+          endpoint = "https://pypi.org/pypi/agentready-tools-client/" + quote(version, safe="") + "/json"
+          try:
+              with build_opener(RefuseRedirect()).open(endpoint, timeout=15) as response:
+                  raise SystemExit(f"PyPI returned HTTP {response.status}; refusing to reuse a release.")
+          except HTTPError as exc:
+              if exc.code != 404:
+                  raise SystemExit(f"Cannot check version availability (HTTP {exc.code}). Refusing to publish.") from None
+              exc.close()
+          except (URLError, OSError):
+              raise SystemExit("Cannot verify version availability. Refusing to publish.") from None
+          print(f"PyPI has no current release at {version}.")
+          PY
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
