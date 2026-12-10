@@ -1,0 +1,20 @@
+{
+  "name": "@agentready-tools/client",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "description": "Read-only AgentReady Tools catalog search for Node.js",
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "license": "MIT",
+  "repository": {"type": "git", "url": "https://github.com/agentready-tools/agentready-navigator.git"},
+  "homepage": "https://agentready-tools.com/",
+  "types": "./dist/index.d.ts",
+  "exports": {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}},
+  "files": ["dist/index.js", "dist/index.d.ts", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "devDependencies": {"typescript": "5.9.3"}
+}
