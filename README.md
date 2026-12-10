@@ -76,6 +76,15 @@ This project was renamed from AgentReady Gateway. After the GitHub repository re
 
 The optional Python module remains `agentready_gateway`. `python3 -m agentready_navigator` is a thin alias for the same implementation. Since 0.3.0 every network path (both Node helpers and the Python CLI) sends one User-Agent, `AgentReadyNavigator/<version>`, currently `AgentReadyNavigator/0.5.0`. Releases 0.3.0 through 0.4.5 sent `AgentReadyNavigator/0.3`. Earlier releases sent `AgentReadyGateway/0.1` or `/0.2`, so analytics before and after 2026-11-29 need both names.
 
+## Optional Python client
+
+The [AgentReady Tools client](packages/agentready-tools-client/README.md) is a
+separate, opt-in Python package in this repository. It gives Python applications
+direct access to the AgentReady catalog and an optional LangChain adapter.
+The Navigator skill and its existing dependency-free Python CLI do not install
+or call this package. Provider requests, when explicitly enabled in a Python
+application, are separate from catalog discovery.
+
 ## How the Skill is built
 
 The layout follows the patterns shared by the most installed public skills ([anthropics/skills](https://github.com/anthropics/skills), [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), the [Agent Skills spec](https://agentskills.io/specification)):
