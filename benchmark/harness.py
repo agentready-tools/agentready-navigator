@@ -33,7 +33,7 @@ O = "https://agentready-tools.com"
 HERE = Path(__file__).resolve().parent
 SIZES = HERE / "sizes.json"
 SKILL_MD = ROOT / "skills" / "agentready-navigator" / "SKILL.md"
-UA = "AgentReadyNavigator/0.5.0 (benchmark)"
+UA = "AgentReadyNavigator/0.5.1 (benchmark)"
 DO = {"track-parcel": "/do/track.json?number=1Z999AA10123456784",
       "check-weather": "/do/weather.json?lat=32.08&lon=34.78&tz=Asia/Jerusalem",
       "convert-currency": "/do/currency.json?from=USD&to=ILS&amount=100"}

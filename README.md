@@ -74,7 +74,7 @@ Runtime-specific installation and activation still need independent validation. 
 
 This project was renamed from AgentReady Gateway. After the GitHub repository rename, the old repository URL should redirect; do not recreate the old repository name. The canonical Skill id is `agentready-navigator`. The previous `--skill agentready-gateway` command is not claimed to work after the Skill folder rename, even if the old repository URL redirects. Uninstall the old Skill, then install with the command above.
 
-The optional Python module remains `agentready_gateway`. `python3 -m agentready_navigator` is a thin alias for the same implementation. Since 0.3.0 every network path (both Node helpers and the Python CLI) sends one User-Agent, `AgentReadyNavigator/<version>`, currently `AgentReadyNavigator/0.5.0`. Releases 0.3.0 through 0.4.5 sent `AgentReadyNavigator/0.3`. Earlier releases sent `AgentReadyGateway/0.1` or `/0.2`, so analytics before and after 2026-11-29 need both names.
+The optional Python module remains `agentready_gateway`. `python3 -m agentready_navigator` is a thin alias for the same implementation. Since 0.3.0 every network path (both Node helpers and the Python CLI) sends one User-Agent, `AgentReadyNavigator/<version>`, currently `AgentReadyNavigator/0.5.1`. Releases 0.3.0 through 0.4.5 sent `AgentReadyNavigator/0.3`. Earlier releases sent `AgentReadyGateway/0.1` or `/0.2`, so analytics before and after 2026-11-29 need both names.
 
 ## Optional Python client
 

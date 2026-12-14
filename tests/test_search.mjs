@@ -39,7 +39,7 @@ test("fetchSearch sends the shared User-Agent and maps denials", async () => {
   const ok = async (url, init) => { seen = init; return new Response(JSON.stringify({ count: 1, tools: [{ slug: "steel", name: "Steel" }] }), { headers: { "content-type": "application/json" } }); };
   const r = await fetchSearch("hosted browser", {}, ok);
   assert.equal(seen.headers["User-Agent"], USER_AGENT);
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.5.0");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.5.1");
   assert.equal(seen.redirect, "manual");
   assert.equal(r.status, "search_leads");
   const denied = await fetchSearch("hosted browser", {}, async () => new Response("no", { status: 429 }));
@@ -47,9 +47,9 @@ test("fetchSearch sends the shared User-Agent and maps denials", async () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.5.0");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.5.1");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.5.0 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.5.1 (internal)");
 });
 
 test("fetchSearch --mcp adds a local or no-MCP first-path note", async () => {
