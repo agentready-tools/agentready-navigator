@@ -1,5 +1,9 @@
 # Changelog
 
+## agentready-tools-client 0.1.0 (2026-12-14)
+
+- First stable release of the Python client on PyPI. The version moves from the `0.1.0a8` pre-release to `0.1.0`, so `python -m pip install agentready-tools-client` installs it without `--pre`. Install instructions in the README, the Python guide draft and the CLI quickstart no longer use `--pre`. The development status classifier changes from Alpha to Beta. No API or CLI changes since 0.1.0a8.
+
 ## 0.5.1 (2026-12-14)
 
 - Route index refresh. `references/route-index.json` was rebuilt on 2026-12-14 with `scripts/build-route-index.mjs` from live `tools.json`, `graph.json` and the task pages. Tools: 394 (built 2026-12-01) to 435, with 41 added and none removed. Edges: 565 to 608 (start_here 162 to 181, catalog_list 403 to 427). Card corrections since 0.5.0 are picked up as published, for example 13 tools now marked `mcp: true` and ShipEngine renamed to "ShipStation API (formerly ShipEngine)". `scripts/route-index-inputs.json` is unchanged. Of the new tools, only Remotion MCP is linked from a Start here section, and the page links it directly. No new tool needed a curated lead edge, and no free-tier or auth label was added without a checked source.

@@ -10,10 +10,10 @@ skill, its CLI, or the AgentReady MCP server.
 The distribution name is `agentready-tools-client`; the Python import is
 `agentready_tools`. It requires Python 3.10 or later.
 
-After the alpha is published to PyPI, install it with:
+Install it from PyPI with:
 
 ```sh
-python -m pip install --pre agentready-tools-client
+python -m pip install agentready-tools-client
 ```
 
 For a TestPyPI release, use the exact version from the release announcement
@@ -26,7 +26,7 @@ has been published, use the source checkout instructions below.
 The same distribution also installs the `agentready-tools` command, with
 `python -m agentready_tools` as a fallback. See the [CLI quickstart for
 Windows PowerShell and Linux Bash](https://github.com/agentready-tools/agentready-navigator/blob/main/packages/agentready-tools-client/CLI.md)
-before installing the CLI alpha.
+before installing the CLI.
 
 The command is `agentready-tools`, not `agentready`. An unrelated PyPI
 package named `agentready` installs its own `agentready` command; this package
@@ -69,8 +69,8 @@ evidence stays unknown. Neither catalog method calls a listed vendor.
 
 ## Add catalog search to LangChain
 
-Once the alpha is on PyPI, install the optional extra with
-`python -m pip install --pre 'agentready-tools-client[langchain]'`. LangChain is
+Install the optional extra with
+`python -m pip install 'agentready-tools-client[langchain]'`. LangChain is
 not required for the base client.
 
 ```python
