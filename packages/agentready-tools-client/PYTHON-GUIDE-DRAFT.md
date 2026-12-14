@@ -8,8 +8,11 @@ you do not need to install this client.
 ## Install and run a first search
 
 ```sh
-python -m pip install agentready-tools-client
+python -m pip install --pre agentready-tools-client
 ```
+
+The client is an alpha release, so `--pre` is required until a stable version
+is published.
 
 ```python
 from agentready_tools import AgentReady
@@ -26,7 +29,7 @@ secret manager. Do not paste keys or private context into search queries.
 ## Add a tool to an existing LangChain agent
 
 ```sh
-python -m pip install 'agentready-tools-client[langchain]'
+python -m pip install --pre 'agentready-tools-client[langchain]'
 ```
 
 ```python

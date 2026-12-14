@@ -41,16 +41,20 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          agentready --help
-          agentready --version
+          agentready-tools --help
+          agentready-tools --version
           python -m agentready_tools --version
+          if command -v agentready >/dev/null 2>&1; then
+            echo "unexpected agentready command installed" >&2
+            exit 1
+          fi
       - name: Check PowerShell launchers
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          agentready.exe --help
+          agentready-tools.exe --help
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          agentready.exe --version
+          agentready-tools.exe --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m agentready_tools --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

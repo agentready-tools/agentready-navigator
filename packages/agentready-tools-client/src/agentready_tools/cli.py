@@ -33,7 +33,7 @@ class _Parser(argparse.ArgumentParser):
 
 def _parser() -> argparse.ArgumentParser:
     parser = _Parser(
-        prog="agentready", description="Search the AgentReady catalog from your shell.",
+        prog="agentready-tools", description="Search the AgentReady catalog from your shell.",
         allow_abbrev=False,
     )
     parser.add_argument("--version", action="version", version=__version__)
@@ -117,7 +117,7 @@ async def _run(args: argparse.Namespace, secrets: tuple[str, ...]) -> dict[str, 
 
 
 def _notice(message: str) -> None:
-    print(f"agentready: {message}", file=sys.stderr)
+    print(f"agentready-tools: {message}", file=sys.stderr)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

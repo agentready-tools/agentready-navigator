@@ -23,9 +23,15 @@ has been published, use the source checkout instructions below.
 
 ## From the terminal
 
-The same distribution also installs the `agentready` command, with
+The same distribution also installs the `agentready-tools` command, with
 `python -m agentready_tools` as a fallback. See the [CLI quickstart for
-Windows PowerShell and Linux Bash](CLI.md) before installing the CLI alpha.
+Windows PowerShell and Linux Bash](https://github.com/agentready-tools/agentready-navigator/blob/main/packages/agentready-tools-client/CLI.md)
+before installing the CLI alpha.
+
+The command is `agentready-tools`, not `agentready`. An unrelated PyPI
+package named `agentready` installs its own `agentready` command; this package
+does not install or replace it, so both can live in the same environment.
+Versions up to 0.1.0a7 used `agentready` as the command name.
 
 ## Search the catalog
 
