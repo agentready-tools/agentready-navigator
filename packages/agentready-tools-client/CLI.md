@@ -21,7 +21,7 @@ From the directory containing your reviewed CLI-enabled wheel:
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install '.\agentready_tools_client-0.1.0a8-py3-none-any.whl'
+.\.venv\Scripts\python.exe -m pip install '.\agentready_tools_client-0.1.0-py3-none-any.whl'
 .\.venv\Scripts\agentready-tools.exe --version
 .\.venv\Scripts\agentready-tools.exe search 'extract tables from PDF & OCR' --limit 3
 ```
@@ -33,13 +33,13 @@ If `py` is unavailable, use `python -m venv .venv` after confirming that
 
 ```bash
 python3 -m venv .venv
-./.venv/bin/python -m pip install './agentready_tools_client-0.1.0a8-py3-none-any.whl'
+./.venv/bin/python -m pip install './agentready_tools_client-0.1.0-py3-none-any.whl'
 ./.venv/bin/agentready-tools --version
 ./.venv/bin/agentready-tools search 'extract tables from PDF & OCR' --limit 3
 ```
 
 **After publication to PyPI only:** substitute
-`-m pip install --pre 'agentready-tools-client==0.1.0a8'` for the local
+`-m pip install 'agentready-tools-client==0.1.0'` for the local
 installation. Use the exact version listed in the release notes. Do not confuse
 the Python import name `agentready_tools` with the distribution name. You can
 invoke the CLI with the environment's Python using `-m agentready_tools` if
