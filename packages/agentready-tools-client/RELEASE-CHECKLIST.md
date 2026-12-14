@@ -1,7 +1,10 @@
 # Distribution checklist
 
 - [ ] Verify the chosen PyPI distribution name at release time; it is a draft
-  name, not reserved. The existing PyPI project named `agentready` is unrelated.
+  name, not reserved. The existing PyPI project named `agentready` is unrelated
+  and installs its own `agentready` command, so our console script is
+  `agentready-tools` (since 0.1.0a8). Confirm the wheel installs no
+  `agentready` script.
 - [ ] Confirm the source repository, owner, distribution license, and
   publishing environment before any upload. Do not reuse a third party's
   package name or global publishing credential.
