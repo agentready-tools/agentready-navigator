@@ -10,8 +10,8 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-authors = [{name = "AgentReady Tools"}]
-maintainers = [{name = "AgentReady Tools"}]
+authors = [{name = "Moshe Uziel"}]
+maintainers = [{name = "Moshe Uziel"}, {name = "AgentReady Tools"}]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
