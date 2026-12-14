@@ -160,7 +160,7 @@ test("fetchRoute returns compact operational guidance and preserves User-Agent",
   const { fetchImpl, calls } = mockFetchSequence(async (url, init) => {
     assert.equal(url, "https://agentready-tools.com/task/" + knownId + ".md");
     assert.equal(init.redirect, "manual");
-    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.5.0");
+    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.5.1");
     return okMarkdownResponse(markdownPage());
   });
   const result = await fetchRoute(knownId, inventory, { fetchImpl });
@@ -209,7 +209,7 @@ test("fetchSubgraph validates JSON and maps errors without following redirects",
     fetchImpl: async (url, init) => {
       assert.match(url, /\/api\/graph\?task=/);
       assert.equal(init.redirect, "manual");
-      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.5.0");
+      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.5.1");
       return new Response(JSON.stringify(graphPayload()), {
         status: 200,
         headers: { "content-type": "application/json" },
@@ -254,9 +254,9 @@ test("resolveTaskId accepts aliases and suggests nearest IDs on a miss", () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.5.0");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.5.1");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.5.0 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.5.1 (internal)");
   assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "true" }), USER_AGENT);
 });
 
@@ -276,7 +276,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.defaultUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.5.0");
+    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.5.1");
     process.env.AGENTREADY_NAVIGATOR_INTERNAL = "1";
     const result = await fetchRoute("issue tracking", inventory, {
       fetchImpl: async (url, init) => {
@@ -289,7 +289,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.internalUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.internalUa, "AgentReadyNavigator/0.5.0 (internal)");
+    assert.equal(seen.internalUa, "AgentReadyNavigator/0.5.1 (internal)");
     assert.equal(result.match, "alias");
     assert.equal(result.resolved_from, "issue tracking");
   } finally {

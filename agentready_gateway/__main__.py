@@ -11,7 +11,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ORIGIN = "https://agentready-tools.com"
 INDEX = ORIGIN + "/task.md"
-USER_AGENT = "AgentReadyNavigator/0.5.0"
+USER_AGENT = "AgentReadyNavigator/0.5.1"
 
 def request_user_agent(env=None):
     env = os.environ if env is None else env

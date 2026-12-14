@@ -19,7 +19,8 @@ const cli = async (...args) => {
 // (expected.json) and PR #30 (heldout-independent.json). Floors sit a little under the
 // 0.5.0 results (held-out: top-1 87.2%, recall@3 74.5%, no-match 0%, mean 436 bytes) so a
 // real drop fails and a one-query wobble does not. They are convenience-sample scores,
-// not production-frequency estimates.
+// not production-frequency estimates. 0.5.1 (index rebuilt 2026-12-14, 435 tools) measured
+// held-out top-1 85.1%, recall@3 72.3%: one query lost, now just above the floors.
 test("held-out independent set (47 queries): v2 gates", async () => {
   const s = await score("heldout-independent");
   assert.equal(s.n, 47);
@@ -137,6 +138,33 @@ test("builder: only checked task-page sections become start_here edges; dump lin
   assert.deepEqual(index.tools.find((t) => t.slug === "aa").auth, ["keyless"]);
   assert.equal(index.N, 2);
   validateRouteIndex(index);
+});
+
+test("builder: edges to live tasks that tasks.json does not list are dropped (0.5.1)", () => {
+  const index = buildRouteIndex({
+    tasks: [{ id: "t1", label: "Task one" }],
+    pages: new Map([["t1", { markdown: "", url: "https://x/t1.md" }]]),
+    tools: [{ slug: "aa", name: "Aa", description: "" }, { slug: "bb", name: "Bb", description: "" }],
+    graphEdges: [["tool:aa", "solves", "task:t1"], ["tool:bb", "solves", "task:not-in-skill"]],
+    leadTools: [{ task: "not-in-skill", slug: "aa", page: "https://x", section: "Start here" }],
+    builtAt: "2026-12-14",
+  });
+  assert.deepEqual(index.edges.map((e) => e.task + ":" + e.slug), ["t1:aa"]);
+  assert.equal(index.N, 2, "the tool stays searchable by BM25");
+});
+
+test("confidence: a function word never counts as an informative term, whatever its idf (0.5.1)", async () => {
+  const { index, inventory } = await loadInputs();
+  // Force "at" far above FLOOR_MIN_IDF, as catalog growth does over time.
+  const df = { ...index.df, at: 1 };
+  const signals = findCard("book a table at a karaoke bar", inventory, { ...index, df }, { debug: true }).debug.confidence;
+  assert.ok(signals.bm25_informative_terms <= 1, JSON.stringify(signals));
+});
+
+test("committed route index only points at tasks listed in tasks.json", async () => {
+  const { inventory, index } = await loadInputs();
+  const ids = new Set(inventory.tasks.map((t) => t.id));
+  assert.deepEqual([...new Set(index.edges.map((e) => e.task))].filter((id) => !ids.has(id)), []);
 });
 
 // --- CLI and the old-ranker flag

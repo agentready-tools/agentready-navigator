@@ -60,12 +60,15 @@ function addTf(tf, tokens, weight) {
 
 export function buildRouteIndex({ tasks, pages, tools, graphEdges = [], leadTools = [], freeTier = {}, authExtra = {}, builtAt }) {
   const toolBySlug = new Map(tools.map((tool) => [tool.slug, tool]));
+  // Only tasks in tasks.json can be routed by get-route.mjs, so an edge to a live task the
+  // skill does not list yet would put an unroutable ID on a --find card. Those edges are dropped.
+  const taskIds = new Set(tasks.map((task) => task.id));
   const edges = [];
   const seen = new Set();
   const startHere = new Set();
   function addEdge(task, slug, provenance, page, section) {
     const key = task + "|" + slug + "|" + provenance;
-    if (seen.has(key) || !toolBySlug.has(slug)) return;
+    if (seen.has(key) || !toolBySlug.has(slug) || !taskIds.has(task)) return;
     seen.add(key);
     edges.push({ task, slug, provenance, page, section });
   }

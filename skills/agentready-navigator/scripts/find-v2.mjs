@@ -25,6 +25,10 @@ export const FLOOR_MATCHER_SCORE = 400;
 export const FLOOR_MIN_TERMS = 2;
 export const FLOOR_MIN_IDF = 2.5;
 export const FLOOR_TOP_DOCS = 5;
+// 0.5.1: idf rises as the catalog grows, so a function word can cross FLOOR_MIN_IDF without
+// becoming informative ("at" did at 435 tools). These never count as evidence for rule 3.
+// Used by the confidence flag only; BM25 ranking is unchanged.
+export const FLOOR_FUNCTION_WORDS = new Set(["an", "the", "at", "in", "on", "of", "to", "for", "by", "from", "with", "and", "or", "as", "is", "it", "my", "me", "we", "our", "your", "that", "this", "into", "without", "can", "do"].map((w) => stem(w)));
 export const ROUTE_INDEX_SCHEMA = "agentready-route-index/1";
 
 export function tokenize(value) {
@@ -141,7 +145,7 @@ export function confidenceSignals(index, phrase, matcher, toolRank) {
   let bestTerms = 0;
   for (const row of toolRank.slice(0, FLOOR_TOP_DOCS)) {
     const doc = index.docs.find((d) => d.slug === row.slug);
-    const n = doc ? terms.filter((t) => doc.tf[t] && idfOf(index, t) >= FLOOR_MIN_IDF).length : 0;
+    const n = doc ? terms.filter((t) => doc.tf[t] && !FLOOR_FUNCTION_WORDS.has(t) && idfOf(index, t) >= FLOOR_MIN_IDF).length : 0;
     bestTerms = Math.max(bestTerms, n);
   }
   const reasons = [];

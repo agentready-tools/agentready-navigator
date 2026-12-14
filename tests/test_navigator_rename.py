@@ -33,7 +33,7 @@ class NavigatorRenameTest(unittest.TestCase):
 
     def test_python_module_name_preserved_and_alias_delegates(self):
         self.assertEqual(agentready_navigator.__version__, agentready_gateway.__version__)
-        self.assertEqual(agentready_gateway.__version__, "0.5.0")
+        self.assertEqual(agentready_gateway.__version__, "0.5.1")
         from agentready_navigator.__main__ import main as alias_main
         from agentready_gateway.__main__ import main as original_main
         self.assertIs(alias_main, original_main)
@@ -50,7 +50,7 @@ class NavigatorRenameTest(unittest.TestCase):
 
     def test_user_agents_consistent(self):
         # 0.4.6: one User-Agent for every network path (Node helpers and Python CLI).
-        ua = "AgentReadyNavigator/0.5.0"
+        ua = "AgentReadyNavigator/0.5.1"
         files = [SKILL_DIR / "scripts" / "get-route.mjs", SKILL_DIR / "scripts" / "search.mjs",
                  ROOT / "agentready_gateway" / "__main__.py"]
         for f in files:

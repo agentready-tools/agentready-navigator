@@ -19,7 +19,7 @@ license: MIT
 compatibility: Needs public web access for live lookups. Bundled task list and decision cards work offline. Optional helpers need Node.js 18+; nothing needs an AgentReady key or account.
 metadata:
   author: Moshe Uziel
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # AgentReady Navigator
