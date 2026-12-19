@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 import { readFile } from "node:fs/promises";
 import { findTasks } from "../skills/agentready-navigator/scripts/get-route.mjs";
 import { bm25Rank, rrf, propertyHints, answerCard, findCard, validateRouteIndex, loadRouteIndex, tokenize } from "../skills/agentready-navigator/scripts/find-v2.mjs";
-import { buildRouteIndex, checkedToolLinks } from "../scripts/build-route-index.mjs";
+import { buildRouteIndex, checkedToolLinks, validateBuildSnapshots } from "../scripts/build-route-index.mjs";
 import { score, scoreNegatives, loadInputs, loadQueries } from "./find_v2_score.mjs";
 
 const run = promisify(execFile);
@@ -115,6 +115,20 @@ test("alternative-to phrasing drops the named vendor", async () => {
 });
 
 // --- Index validity and builder
+test("builder requires explicit local snapshots and refuses paginated catalogs", async () => {
+  const tools = [{ slug: "one-tool", name: "One tool" }];
+  const graph = { edges: [["tool:one-tool", "solves", "task:lookup"]] };
+  assert.doesNotThrow(() => validateBuildSnapshots({ tools, count: 1 }, graph));
+  assert.throws(() => validateBuildSnapshots({ tools, pagination: { next: null } }, graph), /unpaginated tools snapshot/);
+  assert.throws(() => validateBuildSnapshots({ tools, total: 2 }, graph), /unpaginated tools snapshot/);
+  assert.throws(() => validateBuildSnapshots({ tools: [...tools, ...tools] }, graph), /repeated tool identifiers/);
+  assert.throws(() => validateBuildSnapshots({ tools }, { edges: [], pagination: {} }), /unpaginated graph snapshot/);
+  await assert.rejects(
+    promisify(execFile)(process.execPath, [new URL("../scripts/build-route-index.mjs", import.meta.url).pathname]),
+    /Provide --tools and --graph paths/,
+  );
+});
+
 test("committed route-index.json is valid and covers every task and tool", async () => {
   const index = validateRouteIndex(await loadRouteIndex());
   const inventory = JSON.parse(await readFile(new URL("../skills/agentready-navigator/references/tasks.json", import.meta.url), "utf8"));

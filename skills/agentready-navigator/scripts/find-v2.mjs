@@ -1,6 +1,6 @@
 // `--find` v2 (0.5.0). BM25 over tool names, slugs and descriptions, fused with
 // the task matcher in get-route.mjs by reciprocal rank fusion (k=60). Offline:
-// it reads references/route-index.json, which CI builds (scripts/build-route-index.mjs).
+// it reads references/route-index.json, built from local snapshots (scripts/build-route-index.mjs).
 // Property words (free, keyless) add a small boost and never drop a tool. The
 // word "mcp" is a small boost only, never a filter. The old ranker stays in
 // get-route.mjs (findRoute) and is reachable with `--find-legacy`.
