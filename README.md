@@ -1,10 +1,10 @@
 # AgentReady Navigator
 
+**An open-source Agent Skill that helps coding agents choose the right external service for a task: an API, an MCP server or a keyless endpoint, with the official source to check before using it.**
+
 ![Terminal recording: Navigator looks up "transactional email", picks the send-email-api task, then returns Resend with its free plan, endpoint POST https://api.resend.com/emails, Bearer auth and the official pricing page, followed by the one-line install command.](docs/demo/navigator-demo.gif)
 
 <sub>Real Navigator 0.5.1 commands and output, no agent in the loop. Recorded against a local checkout of the AgentReady catalog; see [how it was recorded](docs/demo/README.md).</sub>
-
-**An open-source Agent Skill that helps coding agents choose the right external service for a task: an API, an MCP server or a keyless endpoint, with the official source to check before using it.**
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Read the Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-blue)](skills/agentready-navigator/SKILL.md)
