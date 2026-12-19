@@ -44,6 +44,17 @@ python3 scripts/check_first_use.py --repo .
 
 CI makes no live network requests, so tests must stay offline. The first-use probe documents known keyword-CLI limitations; do not weaken those cases just to make the probe green, and do not treat the CLI as a semantic classifier.
 
+## Refresh the route index
+
+CI validates the checked-in index offline; it does not enumerate the public catalog. Maintainers can rebuild with complete, matching local snapshots from an authorized source:
+
+```sh
+node scripts/build-route-index.mjs --tools /path/to/catalog-snapshot.json --graph /path/to/graph-snapshot.json --task-dir /path/to/task-pages
+node --test tests/test_find_v2.mjs
+```
+
+The tools snapshot is an unpaginated JSON object containing a `tools` array. The graph snapshot contains `edges`. Do not use individual public catalog pages as snapshots. Keep the checked-in index until complete inputs and passing tests are available.
+
 ## Ground rules
 
 - The canonical Skill id and folder are `agentready-navigator`. The Python module name `agentready_gateway` is a compatibility path; do not add a second implementation.

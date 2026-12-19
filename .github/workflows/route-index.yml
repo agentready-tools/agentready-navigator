@@ -1,29 +1,23 @@
 name: Route index
-# Rebuilds references/route-index.json from the live site and runs the find v2
-# regression tests against it. The committed index is what tests.yml uses; this job
-# shows whether live catalog drift would break the held-out gates.
+# Validates the committed route index offline. Maintainers rebuild it with the
+# explicit local inputs described in CONTRIBUTING.md.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 5 * * 1'
   pull_request:
     paths:
       - 'scripts/build-route-index.mjs'
       - 'scripts/route-index-inputs.json'
       - 'skills/agentready-navigator/scripts/find-v2.mjs'
+      - 'skills/agentready-navigator/references/route-index.json'
+      - 'tests/test_find_v2.mjs'
 permissions:
   contents: read
 jobs:
-  build:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node scripts/build-route-index.mjs
       - run: node --test tests/test_find_v2.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: route-index
-          path: skills/agentready-navigator/references/route-index.json

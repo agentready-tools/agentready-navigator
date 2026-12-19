@@ -206,7 +206,7 @@ python3 -m agentready_gateway route --existing-tool
 
 The existing AgentReady MCP endpoint is `https://agentready-tools.com/mcp`. See [MCP documentation](https://agentready-tools.com/docs/mcp). Discovery methods are read-only; the server also exposes separate action/community capabilities. Connect only with approval and use only capabilities you intend to authorize. Navigator does not execute vendor tools, install integrations automatically or perform transactions.
 
-Use the [live catalog](https://agentready-tools.com/tools.json) and [open catalog exports and data license](https://github.com/agentready-tools/skills/tree/main/catalog). Data has its own licensing terms; the MIT code license here does not relicense third-party data. Listings are leads, not endorsements. Some site links may be affiliate links; see the [directory disclosure](https://agentready-tools.com/directory) and [privacy policy](https://agentready-tools.com/privacy).
+Use [AgentReady's bounded API search](https://agentready-tools.com/api/search?q=weather&limit=3) for live results. See the [catalog data license](https://github.com/agentready-tools/skills/blob/main/catalog/LICENSE-DATA) for reuse terms. Data has its own licensing terms; the MIT code license here does not relicense third-party data. Listings are leads, not endorsements. Some site links may be affiliate links; see the [directory disclosure](https://agentready-tools.com/directory) and [privacy policy](https://agentready-tools.com/privacy).
 
 ## Contribute
 

@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 // Builds skills/agentready-navigator/references/route-index.json for `--find` v2.
-// CI runs this (see .github/workflows/route-index.yml); nobody edits the index by hand.
+// CI checks the committed index; maintainers rebuild it from complete local snapshots.
 //
-// Public inputs, fetched with the internal probe User-Agent unless a local path is given:
-//   --tools      https://agentready-tools.com/tools.json (tool names, descriptions, mcp flag)
-//   --graph      https://agentready-tools.com/graph.json (catalog-list "solves" edges)
-//   --task-dir   https://agentready-tools.com/task/<id>.md for every id in tasks.json
+// Explicit local inputs (see CONTRIBUTING.md):
+//   --tools      complete, unpaginated catalog JSON (tool names, descriptions, mcp flag)
+//   --graph      matching graph JSON (catalog-list "solves" edges)
+//   --task-dir   optional local task Markdown; otherwise fetch individual task pages
 // Curated inputs kept in the repo (scripts/route-index-inputs.json):
 //   lead_tools   tool-to-task edges read from a task page's Start here or lead-tool rows
 //   free_tier    free_tier values checked by hand ("yes", "no", "trial", "unknown")
-//   auth         extra auth labels (keyless, api_key) taken from catalog pricing text, which tools.json does not publish
+//   auth         extra auth labels (keyless, api_key) taken from catalog pricing text, which the catalog projection does not publish
 // Output: --out (default references/route-index.json). --built-at sets the date stamp.
-import { readFile, writeFile, readdir } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tokenize, ROUTE_INDEX_SCHEMA } from "../skills/agentready-navigator/scripts/find-v2.mjs";
@@ -139,8 +139,23 @@ async function fetchText(url) {
   return res.text();
 }
 
-async function loadJson(source, url) {
-  return JSON.parse(source ? await readFile(source, "utf8") : await fetchText(url));
+export function validateBuildSnapshots(catalog, graph) {
+  if (!Array.isArray(catalog?.tools) || !catalog.tools.length ||
+      "pagination" in catalog || "next" in catalog ||
+      (Number.isInteger(catalog.count) && catalog.count !== catalog.tools.length) ||
+      (Number.isInteger(catalog.total) && catalog.total !== catalog.tools.length)) {
+    throw new Error("Route-index rebuild requires a complete, unpaginated tools snapshot");
+  }
+  const slugs = new Set();
+  for (const tool of catalog.tools) {
+    if (!/^[a-z0-9-]+$/.test(tool?.slug ?? "") || !String(tool.name ?? "").trim() || slugs.has(tool.slug)) {
+      throw new Error("Route-index tools snapshot has invalid or repeated tool identifiers");
+    }
+    slugs.add(tool.slug);
+  }
+  if (!Array.isArray(graph?.edges) || !graph.edges.length || "pagination" in graph) {
+    throw new Error("Route-index rebuild requires a complete, unpaginated graph snapshot");
+  }
 }
 
 async function loadPages(tasks, taskDir, bundledDir) {
@@ -164,8 +179,14 @@ async function main() {
   const refs = join(root, "skills/agentready-navigator/references");
   const tasks = JSON.parse(await readFile(join(refs, "tasks.json"), "utf8")).tasks;
   const inputs = JSON.parse(await readFile(arg("--inputs", join(root, "scripts/route-index-inputs.json")), "utf8"));
-  const live = await loadJson(arg("--tools"), SITE + "/tools.json");
-  const graph = await loadJson(arg("--graph"), SITE + "/graph.json");
+  const toolsPath = arg("--tools");
+  const graphPath = arg("--graph");
+  if (!toolsPath || toolsPath.startsWith("--") || !graphPath || graphPath.startsWith("--")) {
+    throw new Error("Provide --tools and --graph paths to complete local snapshots (see CONTRIBUTING.md)");
+  }
+  const live = JSON.parse(await readFile(toolsPath, "utf8"));
+  const graph = JSON.parse(await readFile(graphPath, "utf8"));
+  validateBuildSnapshots(live, graph);
   const pages = await loadPages(tasks, arg("--task-dir"), refs);
   const index = buildRouteIndex({
     tasks,
